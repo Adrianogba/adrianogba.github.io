@@ -1,10 +1,10 @@
 import '../models/app_project_model.dart';
 import '../providers/language_provider.dart';
 
-/// Política de privacidade do app "Eleições e Políticos Brasil", publicada em
-/// web/privacidade/eleicoes/. O app ainda não está na loja: quando estiver,
-/// basta adicioná-lo às listas abaixo com `privacyPolicyUrl: eleicoesPrivacyPolicyUrl`.
-const String eleicoesPrivacyPolicyUrl = 'https://adrianogba.is-a.dev/privacidade/eleicoes/';
+/// Política de privacidade única dos apps publicados por mim, em
+/// web/privacidade/. Vale para todos (é o link informado nas lojas e no AdMob):
+/// ao listar um app meu, use `privacyPolicyUrl: privacyPolicyUrl`.
+const String privacyPolicyUrl = 'https://adrianogba.is-a.dev/privacidade/';
 
 /// Links fixos, iguais em todos os idiomas.
 const String _selicStoreUrl = 'https://play.google.com/store/apps/details?id=adrianogba.selic';
@@ -42,6 +42,7 @@ class AppProjectService {
         description: 'Aplicativo para acompanhar a taxa Selic, com gráfico do histórico, seleção de intervalo de datas e explicação sobre o indicador, com dados do Banco Central. Disponível em português e inglês.',
         storeUrl: _selicStoreUrl,
         appStoreUrl: _selicAppStoreUrl,
+        privacyPolicyUrl: privacyPolicyUrl,
         screenshot: _selicShot,
       ),
       const AppProjectModel(
@@ -84,6 +85,7 @@ class AppProjectService {
         description: 'App for following the Brazilian Selic interest rate, with a chart of its history, date range selection and an explanation of the indicator, using Central Bank data. Available in Portuguese and English.',
         storeUrl: _selicStoreUrl,
         appStoreUrl: _selicAppStoreUrl,
+        privacyPolicyUrl: privacyPolicyUrl,
         screenshot: _selicShot,
       ),
       const AppProjectModel(
@@ -126,6 +128,7 @@ class AppProjectService {
         description: 'Aplicación para seguir la tasa Selic, con gráfico del histórico, selección de intervalo de fechas y explicación del indicador, con datos del Banco Central de Brasil. Disponible en portugués e inglés.',
         storeUrl: _selicStoreUrl,
         appStoreUrl: _selicAppStoreUrl,
+        privacyPolicyUrl: privacyPolicyUrl,
         screenshot: _selicShot,
       ),
       const AppProjectModel(
@@ -168,6 +171,7 @@ class AppProjectService {
         description: 'App zur Verfolgung des brasilianischen Leitzinses Selic, mit Verlaufsdiagramm, Auswahl des Zeitraums und einer Erklärung des Indikators, auf Basis von Daten der Zentralbank. Verfügbar auf Portugiesisch und Englisch.',
         storeUrl: _selicStoreUrl,
         appStoreUrl: _selicAppStoreUrl,
+        privacyPolicyUrl: privacyPolicyUrl,
         screenshot: _selicShot,
       ),
       const AppProjectModel(
