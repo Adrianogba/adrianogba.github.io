@@ -57,13 +57,18 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
 
   /// Aba em exibição e o sentido da última troca (1 vai para a direita, -1
   /// para a esquerda), para o conteúdo deslizar como abas de um app.
-  int _abaExibida = 0;
+  int _abaExibida = _abaInicio;
+
+  /// Ordem das abas: Início (padrão), Portfólio e Currículo.
+  static const int _abaInicio = 0;
+  static const int _abaPortfolio = 1;
+  static const int _abaCurriculo = 2;
   int _sentidoTroca = 1;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this)..addListener(_onTabChanged);
+    _tabController = TabController(length: 3, vsync: this)..addListener(_onTabChanged);
     _scrollController.addListener(() {
       // Só reconstrói quando o botão realmente entra ou sai de cena: antes isso
       // rodava a cada pixel de rolagem e refazia a página (e as imagens) inteira.
@@ -105,7 +110,7 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
-    _analyticsService.logSectionView(nova == 0 ? 'tab_portfolio' : 'tab_resume');
+    _analyticsService.logSectionView(const ['tab_home', 'tab_portfolio', 'tab_resume'][nova]);
   }
 
   Future<void> _loadData(AppLanguage idioma) async {
@@ -232,7 +237,11 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                           child: Container(
                             color: GridBannerColors.background(isDarkMode).last,
                             padding: const EdgeInsets.only(top: 6, bottom: 10),
-                            child: PillTabBar(controller: _tabController, isDark: isDarkMode, labels: [strings.get('tabPortfolio'), strings.get('tabResume')]),
+                            child: PillTabBar(
+                              controller: _tabController,
+                              isDark: isDarkMode,
+                              labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')],
+                            ),
                           ),
                         ),
                         flexibleSpace: FlexibleSpaceBar(
@@ -283,11 +292,17 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                                     // O portfólio é um mosaico e aproveita telas
                                     // largas; o currículo é texto corrido e fica
                                     // mais legível em coluna estreita.
-                                    constraints: BoxConstraints(maxWidth: _abaExibida == 0 ? 1180 : 800),
+                                    constraints: BoxConstraints(maxWidth: _abaExibida == _abaPortfolio ? 1180 : 800),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        ...(_abaExibida == 0 ? _buildPortfolioTab(strings) : _buildResumeTab(strings)),
+                                        ...switch (_abaExibida) {
+                                          _abaPortfolio => _buildPortfolioTab(strings),
+                                          _abaCurriculo => _buildResumeTab(strings),
+                                          _ => [
+                                            HomeOverview(strings: strings),
+                                          ],
+                                        },
 
                                         // Espaço adicional no final da página para evitar que a barra flutuante sobreponha o conteúdo
                                         const SizedBox(height: 100),

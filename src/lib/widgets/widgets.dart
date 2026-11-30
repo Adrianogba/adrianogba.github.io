@@ -3,6 +3,7 @@ export 'banner_header.dart';
 export 'contact_item.dart';
 export 'frosted_glass_container.dart';
 export 'grid_banner.dart';
+export 'home_overview.dart';
 export 'language_chip.dart';
 export 'language_dialog.dart';
 export 'lib_project_card.dart';
