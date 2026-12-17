@@ -147,6 +147,24 @@ Para adicionar a política de um app novo:
 3. Informe esse link na ficha da loja e, ao listar o app no portfólio, passe-o em
    `privacyPolicyUrl` no `AppProjectService` — o card ganha o botão "Política de Privacidade".
 
+## 🗑️ Exclusão de Conta dos Aplicativos
+
+Os apps com conta (login com Google ou Apple), como FavTracker, Amigo Secreto e Posso Doar Sangue?, usam uma
+página única de exclusão de conta, no mesmo modelo da política de privacidade (HTML estático, português e inglês):
+
+| Página | Link para usar na loja |
+|---|---|
+| Excluir conta | <https://adrianogba.is-a.dev/excluir-conta/> |
+
+A Google Play exige esse link na Segurança dos dados de todo app que permite criar conta: é onde a pessoa pede a
+exclusão mesmo sem o app instalado. A página explica a exclusão pelo app, o pedido por e-mail
+(ampontes93@gmail.com, em até 30 dias), o que é apagado e o que pode ficar guardado.
+
+- Fonte em `src/web/excluir-conta/index.html`; a cópia publicada fica em `excluir-conta/index.html`. Ao mudar o
+  texto, atualize as duas e a data no topo.
+- Ao lançar um novo app com conta, confira se a página ainda o descreve (e cite-o na lista de exemplos) e informe o
+  link em *Conteúdo do app › Segurança dos dados* no Play Console.
+
 ## 📱 Suporte a AdMob
 
 O arquivo `app-ads.txt` na raiz do projeto é necessário para conformidade com o Google AdMob. Se você planeja monetizar aplicativos móveis relacionados, mantenha este arquivo atualizado com seu ID de editor.
