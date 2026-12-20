@@ -15,6 +15,22 @@ class ProfileLinkService {
     ProfileLinkModel(label: 'WhatsApp', url: 'https://wa.me/5583996124792', icon: FontAwesomeIcons.whatsapp.data, linkType: 'profile_contact'),
   ];
 
+  /// Páginas de desenvolvedor nas lojas.
+  List<ProfileLinkModel> get lojas => [
+    ProfileLinkModel(
+      label: 'Google Play',
+      url: 'https://play.google.com/store/apps/dev?id=7788545968722340730',
+      icon: FontAwesomeIcons.googlePlay.data,
+      linkType: 'profile_store',
+    ),
+    ProfileLinkModel(
+      label: 'App Store',
+      url: 'https://apps.apple.com/developer/id6835104211',
+      icon: FontAwesomeIcons.appStoreIos.data,
+      linkType: 'profile_store',
+    ),
+  ];
+
   /// Onde minhas bibliotecas são publicadas.
   List<ProfileLinkModel> get registros => [
     ProfileLinkModel(
@@ -37,5 +53,5 @@ class ProfileLinkService {
     ),
   ];
 
-  List<ProfileLinkModel> get todos => [...contatos, ...registros];
+  List<ProfileLinkModel> get todos => [...contatos, ...lojas, ...registros];
 }

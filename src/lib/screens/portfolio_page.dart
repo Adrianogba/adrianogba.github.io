@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../localization/localization.dart';
@@ -22,14 +23,13 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
   bool _isLoading = true;
 
   /// Altura do cabeçalho expandido, guardada para o listener de rolagem saber
-  /// quando o título do topo deve aparecer. Em telas estreitas o cabeçalho é
-  /// empilhado e precisa de mais espaço.
-  double _alturaCabecalho = 300.0;
+  /// quando o título do topo deve aparecer.
+  double _alturaCabecalho = 460.0;
 
   /// Altura da faixa com as abas, reservada dentro do cabeçalho.
   static const double _alturaFaixaAbas = 64.0;
 
-  static double _alturaCabecalhoPara(BuildContext context) => MediaQuery.sizeOf(context).width < 600 ? 384.0 : 324.0;
+  static double _alturaCabecalhoPara(BuildContext context) => MediaQuery.sizeOf(context).width < HeroBanner.larguraCompacta ? 440.0 : 460.0;
 
   // Serviços
   final PublicationService _publicationService = PublicationService();
@@ -169,6 +169,13 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
     // responde ao modo escolhido à mão. Aqui vale o brilho que está valendo.
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     _alturaCabecalho = _alturaCabecalhoPara(context);
+    // O cabeçalho é escuro nos dois temas, como o banner da loja: o que fica
+    // sobre ele (botões de vidro, abas, título) usa o tema escuro.
+    final tema = Theme.of(context);
+    final temaEscuro = isDarkMode
+        ? tema
+        : themeProvider.darkTheme.copyWith(textTheme: themeProvider.darkTheme.textTheme.apply(fontFamily: tema.textTheme.bodyMedium?.fontFamily));
+    Widget escuro(Widget child) => Theme(data: temaEscuro, child: child);
 
     return Scaffold(
       floatingActionButton: _showBackToTopButton
@@ -195,72 +202,54 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                         expandedHeight: _alturaCabecalho,
                         floating: false,
                         pinned: true,
-                        backgroundColor: GridBannerColors.background(isDarkMode).last,
-                        foregroundColor: GridBannerColors.foreground(isDarkMode),
+                        backgroundColor: HeroColors.background,
+                        foregroundColor: HeroColors.foreground,
                         surfaceTintColor: Colors.transparent,
                         actions: [
                           // Botão para alternar o tema: o novo tema se abre em
                           // bolha a partir do próprio botão.
-                          Builder(
-                            builder: (botaoContext) => IconButton(
-                              icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode, color: GridBannerColors.foreground(isDarkMode)),
-                              iconSize: 26,
-                              padding: const EdgeInsets.all(12),
-                              onPressed: () {
-                                final caixa = botaoContext.findRenderObject() as RenderBox;
-                                final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
-                                final brilho = Theme.of(context).brightness;
-                                ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
-                              },
-                              tooltip: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
+                          escuro(
+                            Builder(
+                              builder: (botaoContext) => _BotaoDeVidro(
+                                icone: isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                                dica: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
+                                aoTocar: () {
+                                  final caixa = botaoContext.findRenderObject() as RenderBox;
+                                  final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
+                                  final brilho = Theme.of(context).brightness;
+                                  ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
+                                },
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           // Botão para abrir o diálogo de seleção de idioma
-                          IconButton(
-                            icon: Icon(Icons.language, color: GridBannerColors.foreground(isDarkMode)),
-                            iconSize: 26,
-                            padding: const EdgeInsets.all(12),
-                            onPressed: () => showLanguagePicker(context),
-                            tooltip: strings.get('selectLanguage'),
+                          escuro(
+                            _BotaoDeVidro(icone: Icons.translate_rounded, dica: strings.get('selectLanguage'), aoTocar: () => showLanguagePicker(context)),
                           ),
+                          const SizedBox(width: 12),
                         ],
                         // Título só aparece quando o cabeçalho encolhe.
                         title: AnimatedOpacity(
                           duration: const Duration(milliseconds: 200),
                           opacity: _cabecalhoRecolhido ? 1 : 0,
-                          child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: GridBannerColors.foreground(isDarkMode)),
+                          child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: HeroColors.foreground),
                         ),
                         bottom: PreferredSize(
                           preferredSize: const Size.fromHeight(_alturaFaixaAbas),
                           // Fundo sólido: ao rolar, esta faixa passa por cima
-                          // dos ícones do banner e não pode deixá-los aparecer.
+                          // do conteúdo do cabeçalho e não pode deixá-lo aparecer.
                           child: Container(
-                            color: GridBannerColors.background(isDarkMode).last,
-                            padding: const EdgeInsets.only(top: 6, bottom: 10),
-                            child: PillTabBar(
-                              controller: _tabController,
-                              isDark: isDarkMode,
-                              labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')],
+                            color: HeroColors.background,
+                            padding: const EdgeInsets.only(top: 6, bottom: 14),
+                            child: escuro(
+                              PillTabBar(controller: _tabController, labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')]),
                             ),
                           ),
                         ),
                         flexibleSpace: FlexibleSpaceBar(
                           collapseMode: CollapseMode.parallax,
-                          background: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              GridBanner(isDark: isDarkMode),
-                              SafeArea(
-                                bottom: false,
-                                child: Padding(
-                                  // Reserva a faixa das abas: o background do
-                                  // FlexibleSpaceBar ocupa a app bar inteira.
-                                  padding: const EdgeInsets.only(top: kToolbarHeight - 12, bottom: _alturaFaixaAbas),
-                                  child: BannerHeader(isDark: isDarkMode, jobTitle: strings.get('jobTitle')),
-                                ),
-                              ),
-                            ],
-                          ),
+                          background: escuro(HeroBanner(jobTitle: strings.get('jobTitle'))),
                         ),
                       ),
                       SliverToBoxAdapter(
@@ -299,9 +288,7 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                                         ...switch (_abaExibida) {
                                           _abaPortfolio => _buildPortfolioTab(strings),
                                           _abaCurriculo => _buildResumeTab(strings),
-                                          _ => [
-                                            HomeOverview(strings: strings),
-                                          ],
+                                          _ => [HomeOverview(strings: strings)],
                                         },
 
                                         // Espaço adicional no final da página para evitar que a barra flutuante sobreponha o conteúdo
@@ -508,6 +495,25 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
 
   List<Widget> _buildContactsSection() {
     return _contacts.map((contact) => ContactItem(icon: contact.icon, text: contact.label, url: contact.url)).toList();
+  }
+}
+
+/// Botão redondo de vidro líquido do topo (tema e idioma).
+class _BotaoDeVidro extends StatelessWidget {
+  final IconData icone;
+  final String dica;
+  final VoidCallback aoTocar;
+
+  const _BotaoDeVidro({required this.icone, required this.dica, required this.aoTocar});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Tooltip(
+        message: dica,
+        child: GlassIconButton(size: 40, iconSize: 20, iconColor: HeroColors.foreground, semanticLabel: dica, icon: Icon(icone), onPressed: aoTocar),
+      ),
+    );
   }
 }
 

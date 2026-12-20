@@ -1,47 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import 'grid_banner.dart';
+import 'hero_banner.dart';
 
-/// Abas em formato de pílula, centralizadas e com largura própria, em vez de
-/// duas metades da tela. Dá destaque à aba atual sem ocupar a linha inteira.
-class PillTabBar extends StatelessWidget {
+/// Abas do cabeçalho num controle segmentado de vidro líquido: a lente da aba
+/// atual desliza (e pode ser arrastada) entre as opções. Fica sobre o fundo
+/// escuro do cabeçalho, então as cores são sempre as do tema escuro.
+class PillTabBar extends StatefulWidget {
   final TabController controller;
-  final bool isDark;
   final List<String> labels;
 
-  const PillTabBar({super.key, required this.controller, required this.isDark, required this.labels});
+  const PillTabBar({super.key, required this.controller, required this.labels});
+
+  @override
+  State<PillTabBar> createState() => _PillTabBarState();
+}
+
+class _PillTabBarState extends State<PillTabBar> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_mudou);
+  }
+
+  @override
+  void didUpdateWidget(PillTabBar antigo) {
+    super.didUpdateWidget(antigo);
+    if (antigo.controller != widget.controller) {
+      antigo.controller.removeListener(_mudou);
+      widget.controller.addListener(_mudou);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_mudou);
+    super.dispose();
+  }
+
+  void _mudou() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final selecionada = theme.colorScheme.primary;
+    final destaque = Theme.of(context).colorScheme.primary;
+    const base = TextStyle(fontSize: 14, letterSpacing: 0.2);
 
     return Center(
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: GridBannerColors.border(isDark).withValues(alpha: 0.8)),
-        ),
-        child: TabBar(
-          controller: controller,
-          isScrollable: true,
-          tabAlignment: TabAlignment.center,
-          dividerColor: Colors.transparent,
-          splashBorderRadius: BorderRadius.circular(999),
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicator: BoxDecoration(
-            color: selecionada.withValues(alpha: isDark ? 0.28 : 0.14),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: selecionada.withValues(alpha: 0.55)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 120.0 * widget.labels.length + 8),
+        // Altura fixa: texto muito ampliado não caberia.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: GlassSegmentedControl(
+            useOwnLayer: true,
+            segments: [for (final label in widget.labels) GlassSegment(label: label)],
+            selectedIndex: widget.controller.index,
+            onSegmentSelected: (i) {
+              if (i != widget.controller.index) widget.controller.animateTo(i);
+            },
+            height: 44,
+            borderRadius: 22,
+            indicatorBorderRadius: 18,
+            padding: const EdgeInsets.all(4),
+            backgroundColor: Colors.white.withValues(alpha: 0.06),
+            indicatorColor: destaque.withValues(alpha: 0.30),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+            selectedTextStyle: base.copyWith(fontWeight: FontWeight.w700, color: HeroColors.foreground),
+            unselectedTextStyle: base.copyWith(fontWeight: FontWeight.w500, color: HeroColors.secondaryForeground),
           ),
-          labelColor: GridBannerColors.foreground(isDark),
-          unselectedLabelColor: GridBannerColors.secondaryForeground(isDark),
-          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, letterSpacing: 0.2),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14, letterSpacing: 0.2),
-          labelPadding: const EdgeInsets.symmetric(horizontal: 26),
-          tabs: [for (final label in labels) Tab(height: 36, text: label)],
         ),
       ),
     );

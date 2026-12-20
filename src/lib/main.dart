@@ -2,6 +2,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
@@ -12,7 +13,14 @@ import 'widgets/theme_reveal.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
+  // Compila os shaders do vidro antes do primeiro frame, para os controles
+  // de vidro não piscarem ao aparecer.
+  await LiquidGlassWidgets.initialize();
+  runApp(
+    // Theme.maybeBrightnessOf faz o vidro seguir o tema do app (e o Theme
+    // escuro local do cabeçalho), não só o do sistema.
+    LiquidGlassWidgets.wrap(brightnessResolver: Theme.maybeBrightnessOf, child: const MyApp()),
+  );
 }
 
 class MyApp extends StatelessWidget {

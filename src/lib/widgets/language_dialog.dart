@@ -91,7 +91,7 @@ class _LanguageDialogState extends State<LanguageDialog> {
               type: MaterialType.transparency,
               child: FrostedGlassContainer(
                 borderRadius: 28,
-                blur: 24,
+                opacity: 0.86,
                 padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
