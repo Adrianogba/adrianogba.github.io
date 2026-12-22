@@ -169,13 +169,7 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
     // responde ao modo escolhido à mão. Aqui vale o brilho que está valendo.
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     _alturaCabecalho = _alturaCabecalhoPara(context);
-    // O cabeçalho é escuro nos dois temas, como o banner da loja: o que fica
-    // sobre ele (botões de vidro, abas, título) usa o tema escuro.
-    final tema = Theme.of(context);
-    final temaEscuro = isDarkMode
-        ? tema
-        : themeProvider.darkTheme.copyWith(textTheme: themeProvider.darkTheme.textTheme.apply(fontFamily: tema.textTheme.bodyMedium?.fontFamily));
-    Widget escuro(Widget child) => Theme(data: temaEscuro, child: child);
+    final coresDoTopo = HeroColors.of(context);
 
     return Scaffold(
       floatingActionButton: _showBackToTopButton
@@ -202,54 +196,51 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                         expandedHeight: _alturaCabecalho,
                         floating: false,
                         pinned: true,
-                        backgroundColor: HeroColors.background,
-                        foregroundColor: HeroColors.foreground,
+                        backgroundColor: coresDoTopo.background,
+                        foregroundColor: coresDoTopo.foreground,
                         surfaceTintColor: Colors.transparent,
                         actions: [
                           // Botão para alternar o tema: o novo tema se abre em
                           // bolha a partir do próprio botão.
-                          escuro(
-                            Builder(
-                              builder: (botaoContext) => _BotaoDeVidro(
-                                icone: isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                                dica: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
-                                aoTocar: () {
-                                  final caixa = botaoContext.findRenderObject() as RenderBox;
-                                  final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
-                                  final brilho = Theme.of(context).brightness;
-                                  ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
-                                },
-                              ),
+                          Builder(
+                            builder: (botaoContext) => _BotaoDeVidro(
+                              icone: isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                              dica: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
+                              aoTocar: () {
+                                final caixa = botaoContext.findRenderObject() as RenderBox;
+                                final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
+                                final brilho = Theme.of(context).brightness;
+                                ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
+                              },
                             ),
                           ),
                           const SizedBox(width: 8),
                           // Botão para abrir o diálogo de seleção de idioma
-                          escuro(
-                            _BotaoDeVidro(icone: Icons.translate_rounded, dica: strings.get('selectLanguage'), aoTocar: () => showLanguagePicker(context)),
-                          ),
+                          _BotaoDeVidro(icone: Icons.translate_rounded, dica: strings.get('selectLanguage'), aoTocar: () => showLanguagePicker(context)),
                           const SizedBox(width: 12),
                         ],
                         // Título só aparece quando o cabeçalho encolhe.
                         title: AnimatedOpacity(
                           duration: const Duration(milliseconds: 200),
                           opacity: _cabecalhoRecolhido ? 1 : 0,
-                          child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: HeroColors.foreground),
+                          child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: coresDoTopo.foreground),
                         ),
                         bottom: PreferredSize(
                           preferredSize: const Size.fromHeight(_alturaFaixaAbas),
                           // Fundo sólido: ao rolar, esta faixa passa por cima
                           // do conteúdo do cabeçalho e não pode deixá-lo aparecer.
                           child: Container(
-                            color: HeroColors.background,
+                            color: coresDoTopo.background,
                             padding: const EdgeInsets.only(top: 6, bottom: 14),
-                            child: escuro(
-                              PillTabBar(controller: _tabController, labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')]),
+                            child: PillTabBar(
+                              controller: _tabController,
+                              labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')],
                             ),
                           ),
                         ),
                         flexibleSpace: FlexibleSpaceBar(
                           collapseMode: CollapseMode.parallax,
-                          background: escuro(HeroBanner(jobTitle: strings.get('jobTitle'))),
+                          background: HeroBanner(jobTitle: strings.get('jobTitle')),
                         ),
                       ),
                       SliverToBoxAdapter(
@@ -511,7 +502,14 @@ class _BotaoDeVidro extends StatelessWidget {
     return Center(
       child: Tooltip(
         message: dica,
-        child: GlassIconButton(size: 40, iconSize: 20, iconColor: HeroColors.foreground, semanticLabel: dica, icon: Icon(icone), onPressed: aoTocar),
+        child: GlassIconButton(
+          size: 40,
+          iconSize: 20,
+          iconColor: HeroColors.of(context).foreground,
+          semanticLabel: dica,
+          icon: Icon(icone),
+          onPressed: aoTocar,
+        ),
       ),
     );
   }

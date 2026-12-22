@@ -7,20 +7,37 @@ import '../models/profile_link_model.dart';
 import '../services/analytics_service.dart';
 import '../services/profile_link_service.dart';
 
-/// Cores do cabeçalho, as mesmas do banner da página de desenvolvedor na Play
-/// Store. O cabeçalho é escuro nos dois temas, como na loja.
+/// Cores do cabeçalho. No escuro são as do banner da página de desenvolvedor
+/// na Play Store; no claro, a mesma composição sobre um fundo quase branco.
+/// O mosaico tem fundo transparente, então serve aos dois.
 class HeroColors {
-  const HeroColors._();
+  final Color background;
 
-  /// Fundo do banner, igual às bordas do mosaico para não aparecer emenda.
-  static const Color background = Color(0xFF0D1017);
+  /// Brilho que o banner tem no alto.
+  final Color glow;
+  final Color foreground;
+  final Color secondaryForeground;
+  final Color border;
 
-  /// Brilho arroxeado que o banner tem no alto.
-  static const Color glow = Color(0xFF23214A);
+  const HeroColors._({required this.background, required this.glow, required this.foreground, required this.secondaryForeground, required this.border});
 
-  static const Color foreground = Color(0xFFF0F6FC);
-  static const Color secondaryForeground = Color(0xFFC9D1D9);
-  static const Color border = Color(0xFF30363D);
+  static const escuro = HeroColors._(
+    background: Color(0xFF0D1017),
+    glow: Color(0xFF23214A),
+    foreground: Color(0xFFF0F6FC),
+    secondaryForeground: Color(0xFFC9D1D9),
+    border: Color(0xFF30363D),
+  );
+
+  static const claro = HeroColors._(
+    background: Color(0xFFF6F8FA),
+    glow: Color(0xFFE6E3FF),
+    foreground: Color(0xFF1F2328),
+    secondaryForeground: Color(0xFF59636E),
+    border: Color(0xFFD1D9E0),
+  );
+
+  static HeroColors of(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? escuro : claro;
 }
 
 /// Cabeçalho inspirado no banner da Play Store: nome e cargo à esquerda, as
@@ -86,10 +103,11 @@ class _Fundo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
+    final cores = HeroColors.of(context);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: HeroColors.background,
-        gradient: RadialGradient(center: Alignment(-0.35, -1.1), radius: 1.1, colors: [HeroColors.glow, HeroColors.background]),
+        color: cores.background,
+        gradient: RadialGradient(center: const Alignment(-0.35, -1.1), radius: 1.1, colors: [cores.glow, cores.background]),
       ),
     );
   }
@@ -151,6 +169,7 @@ class _Conteudo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = HeroColors.of(context);
     final alinhamento = compacto ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final alinhamentoTexto = compacto ? TextAlign.center : TextAlign.start;
 
@@ -163,7 +182,7 @@ class _Conteudo extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             image: const DecorationImage(image: AssetImage('web/icons/2891052.jpeg'), fit: BoxFit.cover),
-            border: Border.all(color: HeroColors.border, width: 2),
+            border: Border.all(color: cores.border, width: 2),
           ),
         ),
         SizedBox(width: compacto ? 12 : 18),
@@ -175,7 +194,7 @@ class _Conteudo extends StatelessWidget {
               fontSize: compacto ? 30 : 54,
               fontWeight: FontWeight.w700,
               letterSpacing: compacto ? -0.8 : -1.6,
-              color: HeroColors.foreground,
+              color: cores.foreground,
               height: 1.05,
             ),
           ),
@@ -190,7 +209,7 @@ class _Conteudo extends StatelessWidget {
           child: Text(
             jobTitle,
             textAlign: alinhamentoTexto,
-            style: TextStyle(fontSize: compacto ? 16 : 24, fontWeight: FontWeight.w500, color: HeroColors.secondaryForeground),
+            style: TextStyle(fontSize: compacto ? 16 : 24, fontWeight: FontWeight.w500, color: cores.secondaryForeground),
           ),
         ),
         const SizedBox(width: 10),
@@ -341,6 +360,7 @@ class _BotaoDeLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uri = Uri.parse(link.url);
+    final cores = HeroColors.of(context);
     return Tooltip(
       message: link.label,
       // Link gera um <a> de verdade na web: dá para abrir em outra aba e o
@@ -352,7 +372,7 @@ class _BotaoDeLink extends StatelessWidget {
           size: tamanho,
           iconSize: tamanho * 0.45,
           semanticLabel: link.label,
-          iconColor: HeroColors.foreground,
+          iconColor: cores.foreground,
           icon: Icon(link.icon),
           onPressed: () {
             AnalyticsService().logLinkClick(link.linkType, link.url);

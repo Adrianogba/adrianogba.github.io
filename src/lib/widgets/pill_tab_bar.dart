@@ -4,8 +4,8 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'hero_banner.dart';
 
 /// Abas do cabeçalho num controle segmentado de vidro líquido: a lente da aba
-/// atual desliza (e pode ser arrastada) entre as opções. Fica sobre o fundo
-/// escuro do cabeçalho, então as cores são sempre as do tema escuro.
+/// atual desliza (e pode ser arrastada) entre as opções. Usa as cores do
+/// cabeçalho, onde fica.
 class PillTabBar extends StatefulWidget {
   final TabController controller;
   final List<String> labels;
@@ -45,6 +45,8 @@ class _PillTabBarState extends State<PillTabBar> {
   @override
   Widget build(BuildContext context) {
     final destaque = Theme.of(context).colorScheme.primary;
+    final cores = HeroColors.of(context);
+    final escuro = Theme.of(context).brightness == Brightness.dark;
     const base = TextStyle(fontSize: 14, letterSpacing: 0.2);
 
     return Center(
@@ -64,11 +66,11 @@ class _PillTabBarState extends State<PillTabBar> {
             borderRadius: 22,
             indicatorBorderRadius: 18,
             padding: const EdgeInsets.all(4),
-            backgroundColor: Colors.white.withValues(alpha: 0.06),
-            indicatorColor: destaque.withValues(alpha: 0.30),
+            backgroundColor: (escuro ? Colors.white : Colors.black).withValues(alpha: escuro ? 0.06 : 0.05),
+            indicatorColor: destaque.withValues(alpha: escuro ? 0.30 : 0.16),
             labelPadding: const EdgeInsets.symmetric(horizontal: 6),
-            selectedTextStyle: base.copyWith(fontWeight: FontWeight.w700, color: HeroColors.foreground),
-            unselectedTextStyle: base.copyWith(fontWeight: FontWeight.w500, color: HeroColors.secondaryForeground),
+            selectedTextStyle: base.copyWith(fontWeight: FontWeight.w700, color: cores.foreground),
+            unselectedTextStyle: base.copyWith(fontWeight: FontWeight.w500, color: cores.secondaryForeground),
           ),
         ),
       ),
