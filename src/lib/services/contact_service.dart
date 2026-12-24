@@ -6,9 +6,6 @@ import '../models/contact_model.dart';
 class ContactService {
   /// Retorna uma lista de contatos
   Future<List<ContactModel>> getContacts() async {
-    // Simulando uma chamada de API ou banco de dados
-    await Future.delayed(const Duration(milliseconds: 300));
-
     return [
       ContactModel(label: 'Email', value: 'ampontes93@gmail.com', url: 'mailto:ampontes93@gmail.com', icon: Icons.email, color: Colors.red),
       ContactModel(

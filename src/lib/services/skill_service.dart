@@ -3,9 +3,6 @@ import '../models/skill_model.dart';
 class SkillService {
   /// Retorna uma lista de habilidades agrupadas por categoria
   Future<Map<String, List<SkillModel>>> getSkillsByCategory() async {
-    // Simulando uma chamada de API ou banco de dados
-    await Future.delayed(const Duration(milliseconds: 300));
-
     final List<SkillModel> allSkills = [
       // Linguagens de Programação
       SkillModel(name: 'Dart', proficiency: 0.9, category: 'Linguagens de Programação', description: 'Linguagem principal para desenvolvimento Flutter'),

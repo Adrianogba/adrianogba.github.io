@@ -20,9 +20,6 @@ const String _voluntarioSiteUrl = 'https://sites.google.com/view/mpes-2024-2-g3/
 class AppProjectService {
   /// Retorna os aplicativos do portfólio no idioma atual.
   Future<List<AppProjectModel>> getApps(AppLanguage currentLanguage) async {
-    // Simulando uma chamada de API ou banco de dados
-    await Future.delayed(const Duration(milliseconds: 300));
-
     if (currentLanguage == AppLanguage.german) {
       return _getGermanApps();
     } else if (currentLanguage == AppLanguage.english) {

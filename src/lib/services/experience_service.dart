@@ -4,10 +4,6 @@ import '../providers/language_provider.dart';
 class ExperienceService {
   /// Retorna uma lista de experiências profissionais
   Future<List<ExperienceModel>> getExperiences(AppLanguage currentLanguage) async {
-    // Simulando uma chamada de API ou banco de dados
-    await Future.delayed(const Duration(milliseconds: 300));
-
-
     // Retornar as experiências de acordo com o idioma
     if (currentLanguage == AppLanguage.german) {
       return _getGermanExperiences();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/link.dart';
 
 import '../localization/localization.dart';
 import '../models/models.dart';
@@ -176,115 +177,128 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
           ? Padding(
               // Ajustar posição do botão para não sobrepor a barra flutuante
               padding: const EdgeInsets.only(bottom: 80),
-              child: FloatingActionButton(onPressed: _scrollToTop, mini: true, tooltip: strings.get('backToTop'), child: const Icon(Icons.arrow_upward)),
+              child: Tooltip(
+                message: strings.get('backToTop'),
+                child: GlassIconButton(
+                  useOwnLayer: true,
+                  size: 46,
+                  iconSize: 22,
+                  semanticLabel: strings.get('backToTop'),
+                  icon: const Icon(Icons.arrow_upward_rounded),
+                  onPressed: _scrollToTop,
+                ),
+              ),
             )
           : null,
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : Scrollbar(
-                  controller: _scrollController,
-                  thickness: 8.0,
-                  radius: const Radius.circular(10),
-                  thumbVisibility: true,
-                  interactive: true,
-                  child: CustomScrollView(
+      // Brilhos fixos atrás do conteúdo: é o que o vidro flutuante refrata.
+      body: GlassBackdrop(
+        child: Stack(
+          children: [
+            _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : Scrollbar(
                     controller: _scrollController,
-                    slivers: [
-                      SliverAppBar(
-                        expandedHeight: _alturaCabecalho,
-                        floating: false,
-                        pinned: true,
-                        backgroundColor: coresDoTopo.background,
-                        foregroundColor: coresDoTopo.foreground,
-                        surfaceTintColor: Colors.transparent,
-                        actions: [
-                          // Botão para alternar o tema: o novo tema se abre em
-                          // bolha a partir do próprio botão.
-                          Builder(
-                            builder: (botaoContext) => _BotaoDeVidro(
-                              icone: isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                              dica: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
-                              aoTocar: () {
-                                final caixa = botaoContext.findRenderObject() as RenderBox;
-                                final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
-                                final brilho = Theme.of(context).brightness;
-                                ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
+                    thickness: 8.0,
+                    radius: const Radius.circular(10),
+                    thumbVisibility: true,
+                    interactive: true,
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        SliverAppBar(
+                          expandedHeight: _alturaCabecalho,
+                          floating: false,
+                          pinned: true,
+                          backgroundColor: coresDoTopo.background,
+                          foregroundColor: coresDoTopo.foreground,
+                          surfaceTintColor: Colors.transparent,
+                          actions: [
+                            // Botão para alternar o tema: o novo tema se abre em
+                            // bolha a partir do próprio botão.
+                            Builder(
+                              builder: (botaoContext) => _BotaoDeVidro(
+                                icone: isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                                dica: isDarkMode ? strings.get('lightMode') : strings.get('darkMode'),
+                                aoTocar: () {
+                                  final caixa = botaoContext.findRenderObject() as RenderBox;
+                                  final centro = caixa.localToGlobal(caixa.size.center(Offset.zero));
+                                  final brilho = Theme.of(context).brightness;
+                                  ThemeReveal.of(context).trocar(centro, () => themeProvider.toggleTheme(brilho));
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Botão para abrir o diálogo de seleção de idioma
+                            _BotaoDeVidro(icone: Icons.translate_rounded, dica: strings.get('selectLanguage'), aoTocar: () => showLanguagePicker(context)),
+                            const SizedBox(width: 12),
+                          ],
+                          // Título só aparece quando o cabeçalho encolhe.
+                          title: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 200),
+                            opacity: _cabecalhoRecolhido ? 1 : 0,
+                            child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: coresDoTopo.foreground),
+                          ),
+                          bottom: PreferredSize(
+                            preferredSize: const Size.fromHeight(_alturaFaixaAbas),
+                            // Fundo sólido: ao rolar, esta faixa passa por cima
+                            // do conteúdo do cabeçalho e não pode deixá-lo aparecer.
+                            child: Container(
+                              color: coresDoTopo.background,
+                              padding: const EdgeInsets.only(top: 6, bottom: 14),
+                              child: PillTabBar(
+                                controller: _tabController,
+                                labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')],
+                              ),
+                            ),
+                          ),
+                          flexibleSpace: FlexibleSpaceBar(
+                            collapseMode: CollapseMode.parallax,
+                            background: HeroBanner(jobTitle: strings.get('jobTitle')),
+                          ),
+                        ),
+                        SliverToBoxAdapter(
+                          // Recorta o conteúdo que desliza para fora da tela.
+                          child: ClipRect(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 320),
+                              switchInCurve: Curves.easeInOutCubic,
+                              switchOutCurve: Curves.easeInOutCubic,
+                              layoutBuilder: (atual, anteriores) => Stack(alignment: Alignment.topCenter, children: [...anteriores, ?atual]),
+                              // Como abas de um app: indo para a direita, o novo
+                              // conteúdo entra pela direita e o antigo sai pela
+                              // esquerda; voltando, o contrário.
+                              transitionBuilder: (child, animation) {
+                                final entrando = child.key == ValueKey<int>(_abaExibida);
+                                final sentido = (entrando ? _sentidoTroca : -_sentidoTroca).toDouble();
+                                return SlideTransition(
+                                  position: Tween<Offset>(begin: Offset(sentido, 0), end: Offset.zero).animate(animation),
+                                  child: child,
+                                );
                               },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Botão para abrir o diálogo de seleção de idioma
-                          _BotaoDeVidro(icone: Icons.translate_rounded, dica: strings.get('selectLanguage'), aoTocar: () => showLanguagePicker(context)),
-                          const SizedBox(width: 12),
-                        ],
-                        // Título só aparece quando o cabeçalho encolhe.
-                        title: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 200),
-                          opacity: _cabecalhoRecolhido ? 1 : 0,
-                          child: _TituloRecolhido(jobTitle: strings.get('jobTitle'), cor: coresDoTopo.foreground),
-                        ),
-                        bottom: PreferredSize(
-                          preferredSize: const Size.fromHeight(_alturaFaixaAbas),
-                          // Fundo sólido: ao rolar, esta faixa passa por cima
-                          // do conteúdo do cabeçalho e não pode deixá-lo aparecer.
-                          child: Container(
-                            color: coresDoTopo.background,
-                            padding: const EdgeInsets.only(top: 6, bottom: 14),
-                            child: PillTabBar(
-                              controller: _tabController,
-                              labels: [strings.get('tabHome'), strings.get('tabPortfolio'), strings.get('tabResume')],
-                            ),
-                          ),
-                        ),
-                        flexibleSpace: FlexibleSpaceBar(
-                          collapseMode: CollapseMode.parallax,
-                          background: HeroBanner(jobTitle: strings.get('jobTitle')),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        // Recorta o conteúdo que desliza para fora da tela.
-                        child: ClipRect(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 320),
-                            switchInCurve: Curves.easeInOutCubic,
-                            switchOutCurve: Curves.easeInOutCubic,
-                            layoutBuilder: (atual, anteriores) => Stack(alignment: Alignment.topCenter, children: [...anteriores, ?atual]),
-                            // Como abas de um app: indo para a direita, o novo
-                            // conteúdo entra pela direita e o antigo sai pela
-                            // esquerda; voltando, o contrário.
-                            transitionBuilder: (child, animation) {
-                              final entrando = child.key == ValueKey<int>(_abaExibida);
-                              final sentido = (entrando ? _sentidoTroca : -_sentidoTroca).toDouble();
-                              return SlideTransition(
-                                position: Tween<Offset>(begin: Offset(sentido, 0), end: Offset.zero).animate(animation),
-                                child: child,
-                              );
-                            },
-                            child: SizedBox(
-                              key: ValueKey<int>(_abaExibida),
-                              width: double.infinity,
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    // O portfólio é um mosaico e aproveita telas
-                                    // largas; o currículo é texto corrido e fica
-                                    // mais legível em coluna estreita.
-                                    constraints: BoxConstraints(maxWidth: _abaExibida == _abaPortfolio ? 1180 : 800),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        ...switch (_abaExibida) {
-                                          _abaPortfolio => _buildPortfolioTab(strings),
-                                          _abaCurriculo => _buildResumeTab(strings),
-                                          _ => [HomeOverview(strings: strings)],
-                                        },
+                              child: SizedBox(
+                                key: ValueKey<int>(_abaExibida),
+                                width: double.infinity,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Center(
+                                    child: ConstrainedBox(
+                                      // O portfólio é um mosaico e aproveita telas
+                                      // largas; o currículo é texto corrido e fica
+                                      // mais legível em coluna estreita.
+                                      constraints: BoxConstraints(maxWidth: _abaExibida == _abaPortfolio ? 1180 : 800),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          ...switch (_abaExibida) {
+                                            _abaPortfolio => _buildPortfolioTab(strings),
+                                            _abaCurriculo => _buildResumeTab(strings),
+                                            _ => [HomeOverview(strings: strings)],
+                                          },
 
-                                        // Espaço adicional no final da página para evitar que a barra flutuante sobreponha o conteúdo
-                                        const SizedBox(height: 100),
-                                      ],
+                                          // Espaço adicional no final da página para evitar que a barra flutuante sobreponha o conteúdo
+                                          const SizedBox(height: 100),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -292,48 +306,27 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-          // Barra flutuante na parte inferior com fundo de vidro fosco. Só
-          // aparece depois do carregamento, senão fica visível e vazia.
-          if (!_isLoading)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 16,
-              child: Center(
-                child: FrostedGlassContainer(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Título "Contato:"
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          '${strings.get('contact')}:',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
-                        ),
-                      ),
-                      // Botões de contato com scroll horizontal
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: _buildContactsSection().map((widget) {
-                            // Adicionar margem aos botões de contato
-                            return Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: widget);
-                          }).toList(),
-                        ),
-                      ),
-                    ],
+            // Contatos em pílulas de vidro soltas, flutuando sobre o conteúdo.
+            // Só aparecem depois do carregamento, senão ficam visíveis e vazias.
+            if (!_isLoading)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 16,
+                child: Center(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    clipBehavior: Clip.none,
+                    child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: _buildContactsSection()),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -485,7 +478,24 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
   }
 
   List<Widget> _buildContactsSection() {
-    return _contacts.map((contact) => ContactItem(icon: contact.icon, text: contact.label, url: contact.url)).toList();
+    final comTexto = MediaQuery.sizeOf(context).width >= 480;
+    return [
+      for (final contato in _contacts.where((c) => c.url != null))
+        // Link gera um <a> de verdade na web (abrir em outra aba, ver o endereço).
+        Link(
+          uri: Uri.parse(contato.url!),
+          target: LinkTarget.blank,
+          builder: (context, abrir) => GlassPill(
+            icon: contato.icon,
+            label: contato.label,
+            showLabel: comTexto,
+            onTap: () {
+              _analyticsService.logContactClick(contato.label);
+              abrir?.call();
+            },
+          ),
+        ),
+    ];
   }
 }
 

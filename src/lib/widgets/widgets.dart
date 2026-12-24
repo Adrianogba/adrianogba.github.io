@@ -1,5 +1,5 @@
+export 'app_glass.dart';
 export 'app_project_card.dart';
-export 'contact_item.dart';
 export 'frosted_glass_container.dart';
 export 'hero_banner.dart';
 export 'home_overview.dart';

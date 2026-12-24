@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
 import 'screens/screens.dart';
+import 'widgets/app_glass.dart';
 import 'widgets/theme_reveal.dart';
 
 void main() async {
@@ -19,7 +20,7 @@ void main() async {
   runApp(
     // Theme.maybeBrightnessOf faz o vidro seguir o tema do app (e o Theme
     // escuro local do cabeçalho), não só o do sistema.
-    LiquidGlassWidgets.wrap(brightnessResolver: Theme.maybeBrightnessOf, child: const MyApp()),
+    LiquidGlassWidgets.wrap(theme: AppGlass.theme, brightnessResolver: Theme.maybeBrightnessOf, child: const MyApp()),
   );
 }
 

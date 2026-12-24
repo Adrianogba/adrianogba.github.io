@@ -4,9 +4,6 @@ import '../providers/language_provider.dart';
 class PublicationService {
   /// Retorna uma lista de publicações
   Future<List<PublicationModel>> getPublications(AppLanguage currentLanguage) async {
-    // Simulando uma chamada de API ou banco de dados
-    await Future.delayed(const Duration(milliseconds: 300));
-
     // Retornar as publicações de acordo com o idioma
     if (currentLanguage == AppLanguage.german) {
       return _getGermanPublications();
