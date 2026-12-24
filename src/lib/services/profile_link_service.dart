@@ -10,9 +10,13 @@ class ProfileLinkService {
   /// Redes e formas de contato.
   List<ProfileLinkModel> get contatos => [
     ProfileLinkModel(label: 'LinkedIn', url: 'https://www.linkedin.com/in/adrianogba/', icon: FontAwesomeIcons.linkedinIn.data, linkType: 'profile_contact'),
-    ProfileLinkModel(label: 'GitHub', url: 'https://github.com/adrianogba', icon: FontAwesomeIcons.github.data, linkType: 'profile_contact'),
     ProfileLinkModel(label: 'E-mail', url: 'mailto:ampontes93@gmail.com', icon: Icons.mail_outline, linkType: 'profile_contact'),
     ProfileLinkModel(label: 'WhatsApp', url: 'https://wa.me/5583996124792', icon: FontAwesomeIcons.whatsapp.data, linkType: 'profile_contact'),
+  ];
+
+  /// Onde está o código: fica no topo, junto das lojas.
+  List<ProfileLinkModel> get codigo => [
+    ProfileLinkModel(label: 'GitHub', url: 'https://github.com/adrianogba', icon: FontAwesomeIcons.github.data, linkType: 'profile_contact'),
   ];
 
   /// Páginas de desenvolvedor nas lojas.
@@ -53,5 +57,5 @@ class ProfileLinkService {
     ),
   ];
 
-  List<ProfileLinkModel> get todos => [...contatos, ...lojas, ...registros];
+  List<ProfileLinkModel> get todos => [...contatos, ...codigo, ...lojas, ...registros];
 }

@@ -332,7 +332,7 @@ class _BlocoTecnologiaState extends State<_BlocoTecnologia> {
   }
 }
 
-/// Contatos e páginas de desenvolvedor nas lojas, em botões de vidro.
+/// GitHub e páginas de desenvolvedor nas lojas, em botões de vidro.
 class _Links extends StatelessWidget {
   final bool compacto;
 
@@ -341,7 +341,8 @@ class _Links extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const servico = ProfileLinkService();
-    final links = [...servico.contatos, ...servico.lojas];
+    // Os contatos ficam nas pílulas do rodapé; aqui, onde ver o trabalho.
+    final links = [...servico.codigo, ...servico.lojas];
     return Wrap(
       spacing: compacto ? 6 : 8,
       runSpacing: 6,
