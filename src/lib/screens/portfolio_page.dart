@@ -10,7 +10,22 @@ import '../services/services.dart';
 import '../widgets/widgets.dart';
 
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({super.key});
+  /// Aba exibida, que vem do endereço (ver [abaDaRota]).
+  final int aba;
+
+  /// Chamado quando o usuário troca de aba, para o endereço acompanhar.
+  final ValueChanged<int> aoTrocarAba;
+
+  const PortfolioPage({super.key, required this.aba, required this.aoTrocarAba});
+
+  /// Caminho de cada aba no endereço, na ordem das abas.
+  static const rotas = ['/', '/portfolio', '/curriculo'];
+
+  /// A aba de um caminho; caminhos desconhecidos abrem o Início.
+  static int abaDaRota(String? rota) {
+    final i = rotas.indexOf((rota ?? '/').toLowerCase());
+    return i < 0 ? 0 : i;
+  }
 
   @override
   State<PortfolioPage> createState() => _PortfolioPageState();
@@ -69,7 +84,8 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this)..addListener(_onTabChanged);
+    _abaExibida = widget.aba;
+    _tabController = TabController(length: 3, vsync: this, initialIndex: widget.aba)..addListener(_onTabChanged);
     _scrollController.addListener(() {
       // Só reconstrói quando o botão realmente entra ou sai de cena: antes isso
       // rodava a cada pixel de rolagem e refazia a página (e as imagens) inteira.
@@ -112,6 +128,14 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
       _scrollController.jumpTo(0);
     }
     _analyticsService.logSectionView(const ['tab_home', 'tab_portfolio', 'tab_resume'][nova]);
+    widget.aoTrocarAba(nova);
+  }
+
+  /// O endereço mudou por fora (link, voltar e avançar do navegador).
+  @override
+  void didUpdateWidget(PortfolioPage antigo) {
+    super.didUpdateWidget(antigo);
+    if (widget.aba != _tabController.index) _tabController.animateTo(widget.aba);
   }
 
   Future<void> _loadData(AppLanguage idioma) async {
@@ -295,6 +319,8 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                                             _ => [HomeOverview(strings: strings)],
                                           },
 
+                                          SiteFooter(strings: strings),
+
                                           // Espaço adicional no final da página para evitar que a barra flutuante sobreponha o conteúdo
                                           const SizedBox(height: 100),
                                         ],
@@ -362,7 +388,7 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
 
       // Seção Habilidades
       SectionTitle(title: strings.get('skills')),
-      ..._buildSkillsSection(),
+      ..._buildSkillsSection(strings),
       const SizedBox(height: 32),
 
       // Seção Experiência Profissional
@@ -400,22 +426,18 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
     ];
   }
 
-  List<Widget> _buildSkillsSection() {
-    final List<Widget> widgets = [];
-
-    // Coletar todas as habilidades de todas as categorias
-    final List<SkillModel> allSkills = [];
-    for (final category in _skillsByCategory.keys) {
-      allSkills.addAll(_skillsByCategory[category]!);
-    }
-
-    // Ordenar todas as habilidades por proficiência (decrescente)
-    allSkills.sort((a, b) => b.proficiency.compareTo(a.proficiency));
-
-    // Adicionar todas as habilidades em um único Wrap
-    widgets.add(Wrap(spacing: 8.0, runSpacing: 8.0, children: allSkills.map((skill) => SkillChip(label: skill.name)).toList()));
-
-    return widgets;
+  /// Habilidades por área (Mobile, Backend, Web, ...), cada grupo com seu
+  /// título, na ordem em que o serviço entrega.
+  List<Widget> _buildSkillsSection(AppLocalizations strings) {
+    final estiloGrupo = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: Theme.of(context).colorScheme.primary);
+    return [
+      for (final MapEntry(key: grupo, value: habilidades) in _skillsByCategory.entries) ...[
+        Text(strings.get('skillGroup_$grupo').toUpperCase(), style: estiloGrupo),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8.0, runSpacing: 8.0, children: [for (final skill in habilidades) SkillChip(label: skill.name)]),
+        const SizedBox(height: 16),
+      ],
+    ];
   }
 
   List<Widget> _buildExperienceSection() {

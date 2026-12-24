@@ -12,6 +12,7 @@ export 'project_grid.dart';
 export 'project_link_button.dart';
 export 'project_screenshot.dart';
 export 'section_title.dart';
+export 'site_footer.dart';
 export 'skill_chip.dart';
 export 'social_button.dart';
 export 'tech_chip.dart';

@@ -1,12 +1,11 @@
 {
-    "name": "portfolio_website",
-    "short_name": "portfolio_website",
+    "name": "Adriano Pontes | Full Stack Mobile Developer",
+    "short_name": "Adriano Pontes",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#0D1017",
+    "theme_color": "#0D1017",
+    "description": "Portfólio de Adriano Pontes, Full Stack Mobile Developer: apps publicados, bibliotecas de código aberto e currículo.",
     "prefer_related_applications": false,
     "icons": [
         {
@@ -31,5 +30,6 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "lang": "pt-BR"
 }

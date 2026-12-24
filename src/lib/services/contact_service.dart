@@ -7,7 +7,7 @@ class ContactService {
   /// Retorna uma lista de contatos
   Future<List<ContactModel>> getContacts() async {
     return [
-      ContactModel(label: 'Email', value: 'ampontes93@gmail.com', url: 'mailto:ampontes93@gmail.com', icon: Icons.email, color: Colors.red),
+      ContactModel(label: 'E-mail', value: 'ampontes93@gmail.com', url: 'mailto:ampontes93@gmail.com', icon: Icons.email, color: Colors.red),
       ContactModel(
         label: 'LinkedIn',
         value: 'linkedin.com/in/adrianogba/',

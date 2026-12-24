@@ -28,8 +28,6 @@ class HomeOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final escuro = Theme.of(context).brightness == Brightness.dark;
-
     Widget paragrafo(String chave) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: _Marcacao(strings.get(chave), links: _links),
@@ -67,15 +65,8 @@ class HomeOverview extends StatelessWidget {
         const SizedBox(height: 32),
 
         SectionTitle(title: strings.get('stack')),
-        // A mesma faixa de ícones do README, rasterizada em 3x a partir do SVG
-        // (o Flutter não desenha SVG sem pacote, e este tem SVGs aninhados).
-        Image.asset(
-          escuro ? 'assets/screens/stack-dark.webp' : 'assets/screens/stack-light.webp',
-          semanticLabel:
-              'Flutter, Dart, Android, iOS, Kotlin, Swift, TypeScript, React, Vue, Go, Spring, PostgreSQL, Firebase, Docker, GitHub Actions, Grafana',
-          filterQuality: FilterQuality.medium,
-        ),
-        const SizedBox(height: 16),
+        // A faixa de ícones do README saiu: os blocos de tecnologia já estão
+        // no topo da página. Aqui fica o detalhe por área.
         for (final chave in ['stackMobile', 'stackBackend', 'stackWeb', 'stackInfra'])
           Padding(
             padding: const EdgeInsets.only(bottom: 4),

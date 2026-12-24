@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,21 +18,118 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Portfólio de Desenvolvedor - Adriano">
+  <meta name="description" content="Adriano Pontes, Full Stack Mobile Developer: apps em Flutter, Kotlin e Swift, backend em Go e Spring. Portfólio, apps publicados na Google Play e na App Store, bibliotecas de código aberto e currículo.">
+  <link rel="canonical" href="https://adrianogba.is-a.dev/">
+
+  <!-- Prévia ao compartilhar o link (LinkedIn, WhatsApp, X, Slack...) -->
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Adriano Pontes">
+  <meta property="og:title" content="Adriano Pontes | Full Stack Mobile Developer">
+  <meta property="og:description" content="Apps em Flutter, Kotlin e Swift, backend em Go e Spring. Portfólio, apps publicados e currículo.">
+  <meta property="og:url" content="https://adrianogba.is-a.dev/">
+  <meta property="og:image" content="https://adrianogba.is-a.dev/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adriano Pontes, Full Stack Mobile Developer, com telas dos apps publicados">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="profile:first_name" content="Adriano">
+  <meta property="profile:last_name" content="Pontes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Adriano Pontes | Full Stack Mobile Developer">
+  <meta name="twitter:description" content="Apps em Flutter, Kotlin e Swift, backend em Go e Spring. Portfólio, apps publicados e currículo.">
+  <meta name="twitter:image" content="https://adrianogba.is-a.dev/og-image.jpg">
+
+  <!-- Dados estruturados: o Flutter desenha num canvas e o Google lê pouco
+       texto da página, então quem sou e onde estou vai descrito aqui. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Adriano Pontes",
+    "jobTitle": "Full Stack Mobile Developer",
+    "url": "https://adrianogba.is-a.dev/",
+    "image": "https://adrianogba.is-a.dev/icons/2891052.jpeg",
+    "nationality": "BR",
+    "knowsAbout": ["Flutter", "Dart", "Android", "Kotlin", "Compose Multiplatform", "iOS", "Swift", "SwiftUI", "Go", "Spring", "PostgreSQL", "Firebase", "TypeScript", "React", "Vue", "Docker", "GitHub Actions"],
+    "sameAs": [
+      "https://www.linkedin.com/in/adrianogba/",
+      "https://github.com/adrianogba",
+      "https://play.google.com/store/apps/dev?id=7788545968722340730",
+      "https://apps.apple.com/developer/id6835104211",
+      "https://pub.dev/publishers/adrianogba.is-a.dev/packages"
+    ]
+  }
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Portfólio de Adriano">
+  <meta name="apple-mobile-web-app-title" content="Adriano Pontes">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>Portfólio de Adriano</title>
+  <title>Adriano Pontes | Full Stack Mobile Developer</title>
   <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#0D1017" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F6F8FA" media="(prefers-color-scheme: light)">
+
+  <!-- Tela de carregamento: aparece na hora, enquanto o navegador baixa o
+       Flutter. Some quando o Flutter desenha o primeiro quadro. Mesmas cores
+       do topo do site, no tema do sistema (o mesmo que o site usa de início). -->
+  <style>
+    #splash {
+      --bg: #F6F8FA; --glow: #E6E3FF; --fg: #1F2328; --fg2: #59636E; --ring: #2563EB; --track: rgba(31, 35, 40, .10);
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(120% 80% at 30% -10%, var(--glow), var(--bg) 60%);
+      font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: opacity .45s ease, visibility .45s;
+    }
+    @media (prefers-color-scheme: dark) {
+      #splash { --bg: #0D1017; --glow: #23214A; --fg: #F0F6FC; --fg2: #C9D1D9; --ring: #7AA7FF; --track: rgba(240, 246, 252, .12); }
+    }
+    #splash.sai { opacity: 0; visibility: hidden; }
+    #splash .foto { position: relative; width: 104px; height: 104px; }
+    #splash .foto img { position: absolute; inset: 8px; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+    #splash .foto::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 30%, var(--ring) 75%, transparent 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: gira 1.1s linear infinite;
+    }
+    #splash .foto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--track); }
+    #splash h1 { margin: 6px 0 0; color: var(--fg); font-size: 26px; font-weight: 700; letter-spacing: -.6px; }
+    #splash p { margin: 0; color: var(--fg2); font-size: 15px; font-weight: 500; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #splash .foto::before { animation-duration: 3s; } }
+  </style>
 </head>
 <body>
+  <div id="splash" role="status" aria-live="polite" aria-label="Carregando o portfólio de Adriano Pontes">
+    <div class="foto"><img src="icons/2891052.jpeg" alt="" width="88" height="88"></div>
+    <h1>Adriano Pontes</h1>
+    <p>Full Stack Mobile Developer</p>
+  </div>
+  <noscript>
+    <p style="font-family: system-ui, sans-serif; text-align: center; margin-top: 40vh">
+      Este site precisa de JavaScript. / This site needs JavaScript.
+    </p>
+  </noscript>
+  <script>
+    // O Flutter avisa quando desenha o primeiro quadro: a tela de
+    // carregamento esmaece e depois sai da página.
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      if (!splash) return;
+      splash.classList.add('sai');
+      setTimeout(function () { splash.remove(); }, 500);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
