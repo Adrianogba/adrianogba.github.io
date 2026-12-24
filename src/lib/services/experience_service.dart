@@ -31,7 +31,7 @@ class ExperienceService {
         position: 'Desenvolvedor Full Stack',
         company: 'Núcleo de Excelência em Tecnologias Sociais - NEES',
         companyUrl: 'https://www.nees.ufal.br/',
-        period: '2025 - Presente',
+        period: '2025 - 2026',
         description:
             'Desenvolvimento de sistemas governamentais que dão suporte ao Programa Nacional do Livro Didático (PNLD), uma das maiores iniciativas de distribuição pública de livros do mundo, garantindo acesso gratuito a materiais educacionais e literários em todo o Brasil.',
       ),
@@ -85,7 +85,7 @@ class ExperienceService {
         position: 'Full Stack Developer',
         company: 'Center of Excellence in Social Technologies - NEES',
         companyUrl: 'https://www.nees.ufal.br/',
-        period: '2025 - Present',
+        period: '2025 - 2026',
         description:
             'Development of government systems that support the National Textbook Program (PNLD), one of the largest public book distribution initiatives in the world, ensuring free access to educational and literary materials throughout Brazil.',
       ),
@@ -139,7 +139,7 @@ class ExperienceService {
         position: 'Desarrollador Full Stack',
         company: 'Núcleo de Excelencia en Tecnologías Sociales - NEES',
         companyUrl: 'https://www.nees.ufal.br/',
-        period: '2025 - Presente',
+        period: '2025 - 2026',
         description:
             'Desarrollo de sistemas gubernamentales que apoyan el Programa Nacional del Libro Didáctico (PNLD), una de las mayores iniciativas de distribución pública de libros del mundo, garantizando el acceso gratuito a materiales educativos y literarios en todo Brasil.',
       ),
@@ -193,7 +193,7 @@ class ExperienceService {
         position: 'Full-Stack-Entwickler',
         company: 'Exzellenzzentrum für Sozialtechnologien - NEES',
         companyUrl: 'https://www.nees.ufal.br/',
-        period: '2025 - Heute',
+        period: '2025 - 2026',
         description:
             'Entwicklung von Regierungssystemen, die das Nationale Lehrbuchprogramm (PNLD) unterstützen, eine der größten öffentlichen Buchverteilungsinitiativen der Welt, die den kostenlosen Zugang zu Bildungs- und Literaturmaterialien in ganz Brasilien gewährleistet.',
       ),
