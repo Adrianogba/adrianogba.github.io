@@ -500,7 +500,10 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
   }
 
   List<Widget> _buildContactsSection() {
-    final comTexto = MediaQuery.sizeOf(context).width >= 480;
+    // São só três: dividem a barra por igual, sempre com o texto, e maiores
+    // para o dedo no celular.
+    final visiveis = _contacts.where((c) => c.url != null).length;
+    final largura = ((MediaQuery.sizeOf(context).width - 32 - 8 * (visiveis - 1)) / visiveis).clamp(96.0, 168.0);
     return [
       for (final contato in _contacts.where((c) => c.url != null))
         // Link gera um <a> de verdade na web (abrir em outra aba, ver o endereço).
@@ -510,7 +513,8 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
           builder: (context, abrir) => GlassPill(
             icon: contato.icon,
             label: contato.label,
-            showLabel: comTexto,
+            width: largura,
+            height: 52,
             onTap: () {
               _analyticsService.logContactClick(contato.label);
               abrir?.call();

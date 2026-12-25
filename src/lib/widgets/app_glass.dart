@@ -113,7 +113,26 @@ class GlassPill extends StatelessWidget {
   /// texto não cabem lado a lado.
   final bool showLabel;
 
-  const GlassPill({super.key, required this.icon, required this.label, required this.onTap, this.showLabel = true});
+  /// Largura fixa (as pílulas de contato dividem a barra igualmente). Sem ela,
+  /// a pílula tem o tamanho do conteúdo.
+  final double? width;
+
+  final double height;
+
+  /// Seta de "abre em outro lugar" depois do texto, para o botão não ser lido
+  /// como parte da arte em volta.
+  final bool external;
+
+  const GlassPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.showLabel = true,
+    this.width,
+    this.height = 42,
+    this.external = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,25 +140,38 @@ class GlassPill extends StatelessWidget {
     final pilula = GlassButton.custom(
       useOwnLayer: true,
       label: label,
-      height: 42,
-      shape: const LiquidRoundedSuperellipse(borderRadius: 21),
+      width: width,
+      height: height,
+      shape: LiquidRoundedSuperellipse(borderRadius: height / 2),
       // Vidro de leitura: as pílulas passam por cima de prints claros e
       // escuros, e o texto precisa ser lido sobre qualquer um.
       settings: AppGlass.surface(context).copyWith(backerColor: esquema.surface.withValues(alpha: 0.72)),
       tintColor: esquema.primary.withValues(alpha: 0.10),
       onTap: onTap ?? () {},
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: showLabel ? 14 : 12),
+        padding: EdgeInsets.symmetric(horizontal: !showLabel ? 12 : (width != null && width! < 130 ? 8 : 14)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: esquema.primary, semanticLabel: showLabel ? null : label),
+            Icon(icon, size: height * 0.43, color: esquema.primary, semanticLabel: showLabel ? null : label),
             if (showLabel) ...[
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: esquema.onSurface, fontWeight: FontWeight.w600),
+              // Numa pílula estreita (celular), o nome encolhe um pouco em vez de
+              // ser cortado.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: esquema.onSurface, fontWeight: FontWeight.w600, fontSize: height >= 48 ? 15 : 14),
+                  ),
+                ),
               ),
+              if (external) ...[const SizedBox(width: 4), Icon(Icons.north_east_rounded, size: 14, color: esquema.onSurfaceVariant)],
             ],
           ],
         ),

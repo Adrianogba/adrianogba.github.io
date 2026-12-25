@@ -1,11 +1,11 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:url_launcher/link.dart';
 
 import '../models/profile_link_model.dart';
 import '../services/analytics_service.dart';
 import '../services/profile_link_service.dart';
+import 'app_glass.dart';
 
 /// Cores do cabeçalho. No escuro são as do banner da página de desenvolvedor
 /// na Play Store; no claro, a mesma composição sobre um fundo quase branco.
@@ -347,39 +347,35 @@ class _Links extends StatelessWidget {
       spacing: compacto ? 6 : 8,
       runSpacing: 6,
       alignment: compacto ? WrapAlignment.center : WrapAlignment.start,
-      children: [for (final link in links) _BotaoDeLink(link: link, tamanho: compacto ? 38 : 42)],
+      children: [for (final link in links) _BotaoDeLink(link: link, altura: compacto ? 40 : 44)],
     );
   }
 }
 
 class _BotaoDeLink extends StatelessWidget {
   final ProfileLinkModel link;
-  final double tamanho;
+  final double altura;
 
-  const _BotaoDeLink({required this.link, required this.tamanho});
+  const _BotaoDeLink({required this.link, required this.altura});
 
   @override
   Widget build(BuildContext context) {
-    final uri = Uri.parse(link.url);
-    final cores = HeroColors.of(context);
-    return Tooltip(
-      message: link.label,
+    // Com o nome e a seta de link externo: só o ícone sobre o mosaico parecia
+    // parte da arte, não um botão.
+    return Link(
       // Link gera um <a> de verdade na web: dá para abrir em outra aba e o
       // endereço aparece ao passar o mouse.
-      child: Link(
-        uri: uri,
-        target: LinkTarget.blank,
-        builder: (context, abrir) => GlassIconButton(
-          size: tamanho,
-          iconSize: tamanho * 0.45,
-          semanticLabel: link.label,
-          iconColor: cores.foreground,
-          icon: Icon(link.icon),
-          onPressed: () {
-            AnalyticsService().logLinkClick(link.linkType, link.url);
-            abrir?.call();
-          },
-        ),
+      uri: Uri.parse(link.url),
+      target: LinkTarget.blank,
+      builder: (context, abrir) => GlassPill(
+        icon: link.icon,
+        label: link.label,
+        height: altura,
+        external: true,
+        onTap: () {
+          AnalyticsService().logLinkClick(link.linkType, link.url);
+          abrir?.call();
+        },
       ),
     );
   }
