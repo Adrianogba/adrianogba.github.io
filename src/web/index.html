@@ -80,19 +80,30 @@
   <!-- Tela de carregamento: aparece na hora, enquanto o navegador baixa o
        Flutter. Some quando o Flutter desenha o primeiro quadro. Mesmas cores
        do topo do site, no tema do sistema (o mesmo que o site usa de início). -->
+  <meta name="color-scheme" content="light dark">
   <style>
+    /* A página já nasce na cor do topo: sem isso, o branco padrão do
+       navegador aparece entre a tela de carregamento e o primeiro quadro. */
+    html, body { margin: 0; height: 100%; background: #F6F8FA; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0D1017; } }
     #splash {
       --bg: #F6F8FA; --glow: #E6E3FF; --fg: #1F2328; --fg2: #59636E; --ring: #2563EB; --track: rgba(31, 35, 40, .10);
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: radial-gradient(120% 80% at 30% -10%, var(--glow), var(--bg) 60%);
       font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
-      transition: opacity .45s ease, visibility .45s;
+      transition: opacity .7s cubic-bezier(.4, 0, .2, 1) .08s, visibility 0s .8s;
     }
     @media (prefers-color-scheme: dark) {
       #splash { --bg: #0D1017; --glow: #23214A; --fg: #F0F6FC; --fg2: #C9D1D9; --ring: #7AA7FF; --track: rgba(240, 246, 252, .12); }
     }
-    #splash.sai { opacity: 0; visibility: hidden; }
+    #splash.sai { opacity: 0; visibility: hidden; pointer-events: none; }
+    /* Entrada: a foto e o nome surgem em vez de piscar na tela. */
+    #splash .palco { display: flex; flex-direction: column; align-items: center; gap: 18px; animation: surge .6s cubic-bezier(.2, .8, .2, 1) both; }
+    #splash p { animation: surge .6s cubic-bezier(.2, .8, .2, 1) .12s both; }
+    /* Saída: o conteúdo cresce de leve enquanto tudo fica transparente. */
+    #splash.sai .palco { transform: scale(1.14); opacity: 0; transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease; }
+    @keyframes surge { from { opacity: 0; transform: translateY(10px) scale(.96); } }
     #splash .foto { position: relative; width: 104px; height: 104px; }
     #splash .foto img { position: absolute; inset: 8px; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
     #splash .foto::before {
@@ -106,14 +117,20 @@
     #splash h1 { margin: 6px 0 0; color: var(--fg); font-size: 26px; font-weight: 700; letter-spacing: -.6px; }
     #splash p { margin: 0; color: var(--fg2); font-size: 15px; font-weight: 500; }
     @keyframes gira { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { #splash .foto::before { animation-duration: 3s; } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .foto::before { animation-duration: 3s; }
+      #splash .palco, #splash p { animation: none; }
+      #splash.sai .palco { transform: none; }
+    }
   </style>
 </head>
 <body>
   <div id="splash" role="status" aria-live="polite" aria-label="Carregando o portfólio de Adriano Pontes">
-    <div class="foto"><img src="icons/2891052.jpeg" alt="" width="88" height="88"></div>
-    <h1>Adriano Pontes</h1>
-    <p>Full Stack Mobile Developer</p>
+    <div class="palco">
+      <div class="foto"><img src="icons/2891052.jpeg" alt="" width="88" height="88"></div>
+      <h1>Adriano Pontes</h1>
+      <p>Full Stack Mobile Developer</p>
+    </div>
   </div>
   <noscript>
     <p style="font-family: system-ui, sans-serif; text-align: center; margin-top: 40vh">
@@ -121,13 +138,18 @@
     </p>
   </noscript>
   <script>
-    // O Flutter avisa quando desenha o primeiro quadro: a tela de
-    // carregamento esmaece e depois sai da página.
+    // O Flutter avisa quando desenha o primeiro quadro. Espera mais dois
+    // quadros do navegador (o canvas já pintado por baixo) e então a tela de
+    // carregamento fica transparente enquanto a foto cresce de leve.
     window.addEventListener('flutter-first-frame', function () {
       var splash = document.getElementById('splash');
       if (!splash) return;
-      splash.classList.add('sai');
-      setTimeout(function () { splash.remove(); }, 500);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          splash.classList.add('sai');
+          setTimeout(function () { splash.remove(); }, 1000);
+        });
+      });
     });
   </script>
   <script src="flutter_bootstrap.js" async></script>

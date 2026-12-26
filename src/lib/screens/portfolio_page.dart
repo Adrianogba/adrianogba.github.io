@@ -284,7 +284,7 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                           // Recorta o conteúdo que desliza para fora da tela.
                           child: ClipRect(
                             child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 320),
+                              duration: const Duration(milliseconds: 380),
                               switchInCurve: Curves.easeInOutCubic,
                               switchOutCurve: Curves.easeInOutCubic,
                               layoutBuilder: (atual, anteriores) => Stack(alignment: Alignment.topCenter, children: [...anteriores, ?atual]),
@@ -294,9 +294,14 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                               transitionBuilder: (child, animation) {
                                 final entrando = child.key == ValueKey<int>(_abaExibida);
                                 final sentido = (entrando ? _sentidoTroca : -_sentidoTroca).toDouble();
-                                return SlideTransition(
-                                  position: Tween<Offset>(begin: Offset(sentido, 0), end: Offset.zero).animate(animation),
-                                  child: child,
+                                // Desliza só um pouco e esmaece: a troca fica
+                                // leve, sem a página inteira atravessar a tela.
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(begin: Offset(sentido * 0.08, 0), end: Offset.zero).animate(animation),
+                                    child: child,
+                                  ),
                                 );
                               },
                               child: SizedBox(
@@ -313,11 +318,13 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          ...switch (_abaExibida) {
+                                          // Cada bloco da aba entra em cascata.
+                                          for (final (i, bloco) in switch (_abaExibida) {
                                             _abaPortfolio => _buildPortfolioTab(strings),
                                             _abaCurriculo => _buildResumeTab(strings),
                                             _ => [HomeOverview(strings: strings)],
-                                          },
+                                          }.indexed)
+                                            Entrada(atraso: Entrada.emCascata(i, passoMs: 40, maximoMs: 320), child: bloco),
 
                                           SiteFooter(strings: strings),
 
@@ -343,11 +350,17 @@ class _PortfolioPageState extends State<PortfolioPage> with SingleTickerProvider
                 right: 0,
                 bottom: 16,
                 child: Center(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    clipBehavior: Clip.none,
-                    child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: _buildContactsSection()),
+                  // Sobem por último, depois do topo e do conteúdo.
+                  child: Entrada(
+                    atraso: const Duration(milliseconds: 650),
+                    duracao: const Duration(milliseconds: 650),
+                    deslocamento: 36,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      clipBehavior: Clip.none,
+                      child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: _buildContactsSection()),
+                    ),
                   ),
                 ),
               ),

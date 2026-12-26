@@ -58,7 +58,19 @@ class HeroBanner extends StatefulWidget {
 class _HeroBannerState extends State<HeroBanner> with SingleTickerProviderStateMixin {
   // Entrada única ao abrir a página: nada fica animando depois, o que na web
   // manteria a GPU ocupada à toa.
-  late final AnimationController _entrada = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
+  late final AnimationController _entrada = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+
+  @override
+  void initState() {
+    super.initState();
+    // Começa quando a tela de carregamento sai, não por trás dela: o primeiro
+    // quadro só vai para a tela depois que as imagens do topo carregam.
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+      Future.delayed(const Duration(milliseconds: 120), () {
+        if (mounted) _entrada.forward();
+      });
+    });
+  }
 
   @override
   void dispose() {

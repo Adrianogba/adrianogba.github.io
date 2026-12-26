@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 /// Distribui os cards do portfólio em colunas de mais ou menos [larguraAlvo],
 /// em vez de uma única coluna ocupando a linha inteira.
 class ProjectGrid extends StatelessWidget {
@@ -23,7 +25,17 @@ class ProjectGrid extends StatelessWidget {
           spacing: espacamento,
           runSpacing: espacamento,
           alignment: WrapAlignment.center,
-          children: [for (final child in children) SizedBox(width: largura, child: child)],
+          // Os cards chegam em cascata e levantam ao passar o mouse.
+          children: [
+            for (final (i, child) in children.indexed)
+              SizedBox(
+                width: largura,
+                child: Entrada(
+                  atraso: Entrada.emCascata(i),
+                  child: Flutuar(child: child),
+                ),
+              ),
+          ],
         );
       },
     );
